@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadWave Travels - Premium Bus Journey Experience</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- CDN Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.css">
+    
+    <style>
+        /* ========== CSS VARIABLES ========== */
+        :root {
+            --color-bg-dark: #0a0e1a;
+            --color-bg-navy: #131a2e;
+            --color-gold: #C9A84C;
+            --color-amber: #f59e0b;
+            --color-text-light: #e5e7eb;
+            --color-text-gray: #9ca3af;
+            --font-heading: 'Bebas Neue', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+        
+        /* ========== RESET & BASE STYLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            background: var(--color-bg-dark);
+            color: var(--color-text-light);
+            font-family: var(--font-body);
+            cursor: none;
+        }
+        
+        /* Hide default cursor on desktop */
+        @media (min-width: 769px) {
+            a, button, input, select {
+                cursor: none;
+            }
+        }
+        
+        /* Show default cursor on mobile/tablet */
+        @media (max-width: 768px) {
+            html, body, a, button, input, select {
+                cursor: auto !important;
+            }
+        }
+        
+        /* ========== CUSTOM CURSOR ========== */
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--color-gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            display: none;
+        }
+        
+        @media (min-width: 769px) {
+            .custom-cursor {
+                display: block;
+            }
+        }
+        
+        .custom-cursor.hover {
+            transform: translate(-50%, -50%) scale(1.8);
+            background: rgba(201, 168, 76, 0.2);
+        }
+        
+        /* ========== GRAIN TEXTURE OVERLAY ========== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+        }
+        
+        /* ========== LOADING SCREEN ========== */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-bg-dark);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .loading-logo {
+            font-family: var(--font-heading);
+            font-size: 4rem;
+            color: var(--color-gold);
+            letter-spacing: 4px;
+            opacity: 0;
+        }
+        
+        .loading-tagline {
+            font-family: var(--font-body);
+            color: var(--color-text-gray);
+            margin-top: 1rem;
+            opacity: 0;
+        }
+        
+        /* ========== SCROLL CONTAINER ========== */
+        .scroll-container {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* ========== SECTION STYLES ========== */
+        section {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .section-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* ========== HERO SECTION ========== */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #three-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+        }
+        
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(3rem, 10vw, 8rem);
+            letter-spacing: 8px;
+            line-height: 1;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .hero-title span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100%);
+        }
+        
+        .hero-cta {
+            display: inline-block;
+            padding: 1.25rem 3rem;
+            background: linear-gradient(135deg, var(--color-gold), var(--color-amber));
+            color: var(--color-bg-dark);
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            border: none;
+            border-radius: 50px;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            box-shadow: 0 10px 40px rgba(201, 168, 76, 0.3);
+        }
+        
+        .hero-cta::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .hero-cta:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* ========== ABOUT SECTION ========== */
+        .about {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 8rem 0;
+            background: linear-gradient(180deg, var(--color-bg-dark) 0%, var(--color-bg-navy) 100%);
+        }
+        
+        .about-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            letter-spacing: 4px;
+            color: var(--color-gold);
+        }
+        
+        .cards-container {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 2rem 0;
+            scroll-snap-type: x mandatory;
+        }
+        
+        .about-card {
+            min-width: 320px;
+            flex: 1;
+            background: rgba(19, 26, 46, 0.6);
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            scroll-snap-align: start;
+            opacity: 0;
+            transform: translateY(50px) rotateX(-15deg);
+        }
+        
+        .about-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.1), transparent);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .about-card:hover::before {
+            opacity: 1;
+        }
+        
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-number {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            color: var(--color-gold);
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-label {
+            font-size: 1.25rem;
+            color: var(--color-text-gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        /* ========== POPULAR ROUTES SECTION ========== */
+        .routes {
+            min-height: 100vh;
+            padding: 8rem 0;
+            background: var(--color-bg-navy);
+        }
+        
+        .routes-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            letter-spacing: 4px;
+            color: var(--color-gold);
+        }
+        
+        .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            perspective: 1000px;
+        }
+        
+        .route-card {
+            background: var(--color-bg-dark);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+            transform-style: preserve-3d;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .route-card:hover {
+            transform: translateY(-10px) rotateX(2deg);
+            box-shadow: 0 20px 60px rgba(201, 168, 76, 0.3);
+        }
+        
+        .route-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .route-info {
+            padding: 2rem;
+        }
+        
+        .route-name {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--color-gold);
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+        
+        .route-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            color: var(--color-text-gray);
+        }
+        
+        .route-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+            color: var(--color-text-light);
+            font-weight: 600;
+        }
+        
+        .route-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--color-gold), var(--color-amber));
+            color: var(--color-bg-dark);
+            border: none;
+            border-radius: 10px;
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            letter-spacing: 2px;
+            transition: transform 0.2s;
+        }
+        
+        .route-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* ========== HOW IT WORKS SECTION ========== */
+        .how-it-works {
+            min-height: 100vh;
+            padding: 8rem 0;
+            background: linear-gradient(180deg, var(--color-bg-navy) 0%, var(--color-bg-dark) 100%);
+        }
+        
+        .how-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            letter-spacing: 4px;
+            color: var(--color-gold);
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, transparent, var(--color-gold), transparent);
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 4rem;
+            position: relative;
+            opacity: 0;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+            transform: translateX(-100px);
+        }
+        
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+            transform: translateX(100px);
+        }
+        
+        .timeline-content {
+            flex: 1;
+            padding: 2rem;
+            background: rgba(19, 26, 46, 0.6);
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            border-radius: 20px;
+            margin: 0 2rem;
+        }
+        
+        .timeline-number {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            color: var(--color-gold);
+            margin-bottom: 1rem;
+        }
+        
+        .timeline-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-description {
+            color: var(--color-text-gray);
+            line-height: 1.6;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            background: var(--color-gold);
+            border: 4px solid var(--color-bg-dark);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            box-shadow: 0 0 20px var(--color-gold);
+        }
+        
+        /* Mobile Timeline */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+            
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                flex-direction: row !important;
+                transform: translateX(0) !important;
+            }
+            
+            .timeline-content {
+                margin-left: 3rem;
+                margin-right: 0;
+            }
+            
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+        
+        /* ========== FLEET SHOWCASE SECTION ========== */
+        .fleet {
+            min-height: 100vh;
+            padding: 8rem 0;
+            background: var(--color-bg-dark);
+            display: flex;
+            align-items: center;
+        }
+        
+        .fleet-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            letter-spacing: 4px;
+            color: var(--color-gold);
+        }
+        
+        .fleet-carousel {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 500px;
+        }
+        
+        .fleet-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(19, 26, 46, 0.8);
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.6s, opacity 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .fleet-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        
+        .fleet-name {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--color-gold);
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+        
+        .fleet-description {
+            text-align: center;
+            color: var(--color-text-gray);
+            line-height: 1.6;
+        }
+        
+        .fleet-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+            justify-content: center;
+        }
+        
+        .fleet-control-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--color-gold);
+            border: none;
+            border-radius: 50%;
+            color: var(--color-bg-dark);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        
+        .fleet-control-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .fleet-indicators {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .fleet-indicator {
+            width: 12px;
+            height: 12px;
+            background: rgba(201, 168, 76, 0.3);
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+        
+        .fleet-indicator.active {
+            background: var(--color-gold);
+        }
+        
+        /* ========== TESTIMONIALS SECTION ========== */
+        .testimonials {
+            min-height: 100vh;
+            padding: 8rem 0;
+            background: linear-gradient(180deg, var(--color-bg-dark) 0%, var(--color-bg-navy) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .testimonials::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(201, 168, 76, 0.05) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        
+        .testimonials-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            letter-spacing: 4px;
+            color: var(--color-gold);
+        }
+        
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .testimonial-card {
+            background: rgba(10, 14, 26, 0.7);
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            position: relative;
+            transform-style: preserve-3d;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        
+        .stars {
+            color: var(--color-gold);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .testimonial-text {
+            color: var(--color-text-light);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--color-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--color-bg-dark);
+        }
+        
+        .author-info {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-weight: 600;
+            color: var(--color-text-light);
+            margin-bottom: 0.25rem;
+        }
+        
+        .author-city {
+            color: var(--color-text-gray);
+            font-size: 0.9rem;
+        }
+        
+        /* ========== BOOKING CTA SECTION ========== */
+        .booking-cta {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg-navy);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .booking-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://source.unsplash.com/1920x1080/?highway,night') center/cover;
+            opacity: 0.1;
+            z-index: 1;
+        }
+        
+        .booking-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            padding: 3rem;
+            background: rgba(10, 14, 26, 0.9);
+            border: 2px solid rgba(201, 168, 76, 0.3);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .booking-heading {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            letter-spacing: 6px;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, var(--color-gold), var(--color-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .booking-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            position: relative;
+        }
+        
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(19, 26, 46, 0.8);
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            border-radius: 10px;
+            color: var(--color-text-light);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-gold);
+            box-shadow: 0 0 20px rgba(201, 168, 76, 0.2);
+        }
+        
+        .form-input::placeholder {
+            color: var(--color-text-gray);
+        }
+        
+        .booking-submit {
+            grid-column: 1 / -1;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--color-gold), var(--color-amber));
+            color: var(--color-bg-dark);
+            border: none;
+            border-radius: 10px;
+            font-family: var(--font-heading);
+            font-size: 1.75rem;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+            box-shadow: 0 10px 40px rgba(201, 168, 76, 0.3);
+        }
+        
+        .booking-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .booking-submit:hover::before {
+            left: 100%;
+        }
+        
+        .booking-submit:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* ========== FOOTER ========== */
+        .footer {
+            background: var(--color-bg-dark);
+            padding: 4rem 0 2rem;
+            border-top: 2px solid var(--color-gold);
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .footer-logo {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--color-gold);
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-tagline {
+            color: var(--color-text-gray);
+            line-height: 1.6;
+        }
+        
+        .footer-section-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--color-gold);
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+        
+        .footer-links a {
+            color: var(--color-text-gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--color-gold);
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(201, 168, 76, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-gold);
+            text-decoration: none;
+            transition: background 0.3s, transform 0.3s;
+        }
+        
+        .social-icon:hover {
+            background: var(--color-gold);
+            color: var(--color-bg-dark);
+            transform: translateY(-3px);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(201, 168, 76, 0.2);
+            color: var(--color-text-gray);
+        }
+        
+        /* ========== RESPONSIVE ADJUSTMENTS ========== */
+        @media (max-width: 768px) {
+            .section-inner {
+                padding: 0 1rem;
+            }
+            
+            .hero-title {
+                letter-spacing: 3px;
+            }
+            
+            .cards-container {
+                flex-direction: column;
+            }
+            
+            .about-card {
+                min-width: 100%;
+            }
+            
+            .routes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .fleet-carousel {
+                height: 600px;
+            }
+            
+            .fleet-card {
+                padding: 2rem;
+            }
+        }
+        
+        /* ========== UTILITY CLASSES ========== */
+        .will-change {
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+    
+    <!-- Loading Screen -->
+    <div class="loading-screen">
+        <div class="loading-logo">ROADWAVE</div>
+        <div class="loading-tagline">Premium Travel Experience</div>
+    </div>
+    
+    <!-- Main Scroll Container -->
+    <div class="scroll-container" data-scroll-container>
+        
+        <!-- ========== HERO SECTION ========== -->
+        <section class="hero" data-scroll-section>
+            <canvas id="three-canvas"></canvas>
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span>Y</span><span>O</span><span>U</span><span>R</span>
+                    <span> </span>
+                    <span>J</span><span>O</span><span>U</span><span>R</span><span>N</span><span>E</span><span>Y</span>
+                    <br>
+                    <span>B</span><span>E</span><span>G</span><span>I</span><span>N</span><span>S</span>
+                    <span> </span>
+                    <span>H</span><span>E</span><span>R</span><span>E</span>
+                </h1>
+                <a href="#booking" class="hero-cta">EXPLORE ROUTES</a>
+            </div>
+        </section>
+        
+        <!-- ========== ABOUT SECTION ========== -->
+        <section class="about" data-scroll-section>
+            <div class="section-inner">
+                <h2 class="about-title" data-scroll data-scroll-speed="1">WHY CHOOSE US</h2>
+                <div class="cards-container">
+                    <div class="about-card will-change">
+                        <div class="card-icon">🌍</div>
+                        <div class="card-number" data-count="50">0</div>
+                        <div class="card-label">Destinations</div>
+                    </div>
+                    <div class="about-card will-change">
+                        <div class="card-icon">🚌</div>
+                        <div class="card-number" data-count="100">0</div>
+                        <div class="card-label">Luxury Fleet</div>
+                    </div>
+                    <div class="about-card will-change">
+                        <div class="card-icon">⏰</div>
+                        <div class="card-number">24/7</div>
+                        <div class="card-label">Support</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ========== POPULAR ROUTES SECTION ========== -->
+        <section class="routes" data-scroll-section>
+            <div class="section-inner">
+                <h2 class="routes-title" data-scroll data-scroll-speed="1">POPULAR ROUTES</h2>
+                <div class="routes-grid">
+                    <div class="route-card will-change" data-tilt>
+                        <img src="https://source.unsplash.com/800x500/?goa,beach" alt="Mumbai to Goa" class="route-image">
+                        <div class="route-info">
+                            <h3 class="route-name">MUMBAI → GOA</h3>
+                            <div class="route-details">
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Duration</span>
+                                    <span class="detail-value">12 Hours</span>
+                                </div>
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Starting at</span>
+                                    <span class="detail-value">₹1,200</span>
+                                </div>
+                            </div>
+                            <button class="route-btn">BOOK NOW</button>
+                        </div>
+                    </div>
+                    
+                    <div class="route-card will-change" data-tilt>
+                        <img src="https://source.unsplash.com/800x500/?manali,mountains" alt="Delhi to Manali" class="route-image">
+                        <div class="route-info">
+                            <h3 class="route-name">DELHI → MANALI</h3>
+                            <div class="route-details">
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Duration</span>
+                                    <span class="detail-value">14 Hours</span>
+                                </div>
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Starting at</span>
+                                    <span class="detail-value">₹1,500</span>
+                                </div>
+                            </div>
+                            <button class="route-btn">BOOK NOW</button>
+                        </div>
+                    </div>
+                    
+                    <div class="route-card will-change" data-tilt>
+                        <img src="https://source.unsplash.com/800x500/?ooty,hills" alt="Bangalore to Ooty" class="route-image">
+                        <div class="route-info">
+                            <h3 class="route-name">BANGALORE → OOTY</h3>
+                            <div class="route-details">
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Duration</span>
+                                    <span class="detail-value">8 Hours</span>
+                                </div>
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Starting at</span>
+                                    <span class="detail-value">₹900</span>
+                                </div>
+                            </div>
+                            <button class="route-btn">BOOK NOW</button>
+                        </div>
+                    </div>
+                    
+                    <div class="route-card will-change" data-tilt>
+                        <img src="https://source.unsplash.com/800x500/?udaipur,palace" alt="Ahmedabad to Udaipur" class="route-image">
+                        <div class="route-info">
+                            <h3 class="route-name">AHMEDABAD → UDAIPUR</h3>
+                            <div class="route-details">
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Duration</span>
+                                    <span class="detail-value">6 Hours</span>
+                                </div>
+                                <div class="route-detail-item">
+                                    <span class="detail-label">Starting at</span>
+                                    <span class="detail-value">₹800</span>
+                                </div>
+                            </div>
+                            <button class="route-btn">BOOK NOW</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ========== HOW IT WORKS SECTION ========== -->
+        <section class="how-it-works" data-scroll-section>
+            <div class="section-inner">
+                <h2 class="how-title" data-scroll data-scroll-speed="1">HOW IT WORKS</h2>
+                <div class="timeline">
+                    <div class="timeline-item will-change">
+                        <div class="timeline-content">
+                            <div class="timeline-number">01</div>
+                            <h3 class="timeline-title">CHOOSE ROUTE</h3>
+                            <p class="timeline-description">Select your departure and destination cities from our extensive network of routes across India.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+                    
+                    <div class="timeline-item will-change">
+                        <div class="timeline-content">
+                            <div class="timeline-number">02</div>
+                            <h3 class="timeline-title">SELECT SEAT</h3>
+                            <p class="timeline-description">Choose from sleeper, semi-sleeper, or seater options. View real-time seat availability and pick your preferred spot.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+                    
+                    <div class="timeline-item will-change">
+                        <div class="timeline-content">
+                            <div class="timeline-number">03</div>
+                            <h3 class="timeline-title">PAY ONLINE</h3>
+                            <p class="timeline-description">Complete your booking with secure payment options. Instant confirmation and e-ticket delivered to your email.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+                    
+                    <div class="timeline-item will-change">
+                        <div class="timeline-content">
+                            <div class="timeline-number">04</div>
+                            <h3 class="timeline-title">TRAVEL COMFORTABLE</h3>
+                            <p class="timeline-description">Board your premium bus and enjoy a luxurious journey with modern amenities and professional service.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ========== FLEET SHOWCASE SECTION ========== -->
+        <section class="fleet" data-scroll-section>
+            <div class="section-inner">
+                <h2 class="fleet-title" data-scroll data-scroll-speed="1">OUR FLEET</h2>
+                <div class="fleet-carousel">
+                    <div class="fleet-card" data-fleet-index="0">
+                        <img src="https://source.unsplash.com/800x400/?luxury,bus,sleeper" alt="Sleeper Bus" class="fleet-image">
+                        <h3 class="fleet-name">SLEEPER</h3>
+                        <p class="fleet-description">Sleep comfortably in our premium sleeper buses with individual berths, reading lights, and charging points.</p>
+                    </div>
+                    <div class="fleet-card" data-fleet-index="1">
+                        <img src="https://source.unsplash.com/800x400/?bus,interior" alt="Semi-Sleeper Bus" class="fleet-image">
+                        <h3 class="fleet-name">SEMI-SLEEPER</h3>
+                        <p class="fleet-description">Enjoy reclining seats with extra legroom, perfect for overnight journeys with maximum comfort.</p>
+                    </div>
+                    <div class="fleet-card" data-fleet-index="2">
+                        <img src="https://source.unsplash.com/800x400/?coach,bus" alt="AC Seater" class="fleet-image">
+                        <h3 class="fleet-name">AC SEATER</h3>
+                        <p class="fleet-description">Modern air-conditioned seater buses with comfortable cushioned seats for day travel.</p>
+                    </div>
+                    <div class="fleet-card" data-fleet-index="3">
+                        <img src="https://source.unsplash.com/800x400/?volvo,bus" alt="Volvo Premium" class="fleet-image">
+                        <h3 class="fleet-name">VOLVO PREMIUM</h3>
+                        <p class="fleet-description">Experience ultimate luxury in our Volvo fleet with entertainment systems, WiFi, and premium amenities.</p>
+                    </div>
+                </div>
+                <div class="fleet-controls">
+                    <button class="fleet-control-btn" id="fleet-prev">‹</button>
+                    <button class="fleet-control-btn" id="fleet-next">›</button>
+                </div>
+                <div class="fleet-indicators">
+                    <div class="fleet-indicator active" data-fleet-indicator="0"></div>
+                    <div class="fleet-indicator" data-fleet-indicator="1"></div>
+                    <div class="fleet-indicator" data-fleet-indicator="2"></div>
+                    <div class="fleet-indicator" data-fleet-indicator="3"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ========== TESTIMONIALS SECTION ========== -->
+        <section class="testimonials" data-scroll-section>
+            <div class="section-inner">
+                <h2 class="testimonials-title" data-scroll data-scroll-speed="1">TRAVELER STORIES</h2>
+                <div class="testimonials-grid">
+                    <div class="testimonial-card will-change" data-scroll data-scroll-speed="0.5">
+                        <div class="stars">★★★★★</div>
+                        <p class="testimonial-text">"Incredible experience! The bus was spotless, seats were super comfortable, and the driver was professional. Will definitely book again for my next trip."</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">P</div>
+                            <div class="author-info">
+                                <div class="author-name">Priya Sharma</div>
+                                <div class="author-city">Mumbai</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimonial-card will-change" data-scroll data-scroll-speed="0.5">
+                        <div class="stars">★★★★★</div>
+                        <p class="testimonial-text">"Best bus service I've used. The sleeper coach was like a hotel on wheels. Arrived at my destination well-rested. Highly recommended!"</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">R</div>
+                            <div class="author-info">
+                                <div class="author-name">Rahul Verma</div>
+                                <div class="author-city">Delhi</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimonial-card will-change" data-scroll data-scroll-speed="0.5">
+                        <div class="stars">★★★★★</div>
+                        <p class="testimonial-text">"Punctual, comfortable, and affordable. The online booking was seamless and customer support was very helpful. A+ service!"</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">A</div>
+                            <div class="author-info">
+                                <div class="author-name">Ananya Reddy</div>
+                                <div class="author-city">Bangalore</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ========== BOOKING CTA SECTION ========== -->
+        <section class="booking-cta" data-scroll-section id="booking">
+            <div class="booking-content">
+                <h2 class="booking-heading">READY TO HIT THE ROAD?</h2>
+                <form class="booking-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <input type="text" class="form-input" placeholder="From" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" placeholder="To" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <select class="form-select" required>
+                            <option value="">Passengers</option>
+                            <option value="1">1 Passenger</option>
+                            <option value="2">2 Passengers</option>
+                            <option value="3">3 Passengers</option>
+                            <option value="4">4+ Passengers</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="booking-submit">SEARCH BUSES</button>
+                </form>
+            </div>
+        </section>
+        
+        <!-- ========== FOOTER ========== -->
+        <footer class="footer" data-scroll-section>
+            <div class="section-inner">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-logo">ROADWAVE</div>
+                        <p class="footer-tagline">Your journey to unforgettable destinations starts here. Premium bus travel redefined.</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="footer-section-title">QUICK LINKS</h4>
+                        <ul class="footer-links">
+                            <li><a href="#about">About Us</a></li>
+                            <li><a href="#routes">Popular Routes</a></li>
+                            <li><a href="#fleet">Our Fleet</a></li>
+                            <li><a href="#booking">Book Now</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="footer-section-title">SUPPORT</h4>
+                        <ul class="footer-links">
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="#">FAQs</a></li>
+                            <li><a href="#">Terms & Conditions</a></li>
+                            <li><a href="#">Privacy Policy</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="footer-section-title">FOLLOW US</h4>
+                        <div class="social-icons">
+                            <a href="#" class="social-icon">f</a>
+                            <a href="#" class="social-icon">t</a>
+                            <a href="#" class="social-icon">i</a>
+                            <a href="#" class="social-icon">y</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-bottom">
+                    <p>&copy; 2026 RoadWave Travels. All rights reserved. | Crafted with passion for travelers.</p>
+                </div>
+            </div>
+        </footer>
+        
+    </div>
+    
+    <script>
+        /* ========== CUSTOM CURSOR ========== */
+        const cursor = document.querySelector('.custom-cursor');
+        const hoverElements = document.querySelectorAll('a, button, .route-card, .about-card');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        
+        hoverElements.forEach(element => {
+            element.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            element.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+        
+        /* ========== THREE.JS HERO BACKGROUND ========== */
+        const canvas = document.getElementById('three-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 5;
+        
+        // Create particles
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 20;
+        }
+        
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.02,
+            color: 0xC9A84C,
+            transparent: true,
+            opacity: 0.8
+        });
+        
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+        
+        // Create road lines
+        const roadGeometry = new THREE.BufferGeometry();
+        const roadVertices = [];
+        
+        for (let i = 0; i < 50; i++) {
+            roadVertices.push(-1, 0, -i * 0.5);
+            roadVertices.push(1, 0, -i * 0.5);
+        }
+        
+        roadGeometry.setAttribute('position', new THREE.Float32BufferAttribute(roadVertices, 3));
+        
+        const roadMaterial = new THREE.LineBasicMaterial({ 
+            color: 0xC9A84C, 
+            opacity: 0.3, 
+            transparent: true 
+        });
+        
+        const roadLines = new THREE.LineSegments(roadGeometry, roadMaterial);
+        roadLines.position.y = -2;
+        scene.add(roadLines);
+        
+        // Animation
+        let time = 0;
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            
+            time += 0.01;
+            particlesMesh.rotation.y = time * 0.05;
+            particlesMesh.rotation.x = time * 0.02;
+            
+            // Move road
+            roadLines.position.z += 0.05;
+            if (roadLines.position.z > 5) {
+                roadLines.position.z = 0;
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        animateThree();
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        /* ========== LOADING ANIMATION ========== */
+        window.addEventListener('load', () => {
+            const loadingScreen = document.querySelector('.loading-screen');
+            const loadingLogo = document.querySelector('.loading-logo');
+            const loadingTagline = document.querySelector('.loading-tagline');
+            
+            gsap.timeline()
+                .to(loadingLogo, { opacity: 1, y: 0, duration: 1, ease: 'power3.out' })
+                .to(loadingTagline, { opacity: 1, duration: 0.8 }, '-=0.5')
+                .to(loadingScreen, { 
+                    opacity: 0, 
+                    duration: 1, 
+                    delay: 0.5,
+                    onComplete: () => {
+                        loadingScreen.style.display = 'none';
+                        initAnimations();
+                    }
+                });
+        });
+        
+        /* ========== INITIALIZE ANIMATIONS ========== */
+        function initAnimations() {
+            // Register GSAP plugins
+            gsap.registerPlugin(ScrollTrigger);
+            
+            // Initialize Locomotive Scroll
+            const scroll = new LocomotiveScroll({
+                el: document.querySelector('.scroll-container'),
+                smooth: true,
+                multiplier: 1,
+                smartphone: {
+                    smooth: true
+                },
+                tablet: {
+                    smooth: true
+                }
+            });
+            
+            // Update ScrollTrigger on Locomotive Scroll
+            scroll.on('scroll', ScrollTrigger.update);
+            
+            ScrollTrigger.scrollerProxy('.scroll-container', {
+                scrollTop(value) {
+                    return arguments.length ? scroll.scrollTo(value, 0, 0) : scroll.scroll.instance.scroll.y;
+                },
+                getBoundingClientRect() {
+                    return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+                },
+                pinType: document.querySelector('.scroll-container').style.transform ? 'transform' : 'fixed'
+            });
+            
+            // Hero Title Animation
+            const heroTitleSpans = document.querySelectorAll('.hero-title span');
+            gsap.fromTo(heroTitleSpans, 
+                { opacity: 0, y: 100 },
+                { 
+                    opacity: 1, 
+                    y: 0, 
+                    duration: 1, 
+                    stagger: 0.03,
+                    ease: 'power4.out'
+                }
+            );
+            
+            // Hero CTA Animation
+            gsap.to('.hero-cta', {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                delay: 1,
+                ease: 'power3.out'
+            });
+            
+            // About Cards Animation
+            const aboutCards = document.querySelectorAll('.about-card');
+            aboutCards.forEach((card, index) => {
+                ScrollTrigger.create({
+                    trigger: card,
+                    scroller: '.scroll-container',
+                    start: 'top 80%',
+                    onEnter: () => {
+                        gsap.to(card, {
+                            opacity: 1,
+                            y: 0,
+                            rotateX: 0,
+                            duration: 1,
+                            delay: index * 0.2,
+                            ease: 'power3.out'
+                        });
+                        
+                        // Counter animation
+                        const counter = card.querySelector('[data-count]');
+                        if (counter) {
+                            const target = parseInt(counter.getAttribute('data-count'));
+                            gsap.to(counter, {
+                                innerText: target,
+                                duration: 2,
+                                delay: index * 0.2,
+                                snap: { innerText: 1 },
+                                onUpdate: function() {
+                                    counter.innerText = Math.ceil(counter.innerText) + '+';
+                                }
+                            });
+                        }
+                    },
+                    once: true
+                });
+            });
+            
+            // Route Cards Animation with 3D Tilt
+            const routeCards = document.querySelectorAll('.route-card');
+            routeCards.forEach((card, index) => {
+                ScrollTrigger.create({
+                    trigger: card,
+                    scroller: '.scroll-container',
+                    start: 'top 80%',
+                    onEnter: () => {
+                        gsap.to(card, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.8,
+                            delay: index * 0.15,
+                            ease: 'power3.out'
+                        });
+                    },
+                    once: true
+                });
+                
+                // 3D Tilt Effect
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = (y - centerY) / 10;
+                    const rotateY = (centerX - x) / 10;
+                    
+                    gsap.to(card, {
+                        rotateX: rotateX,
+                        rotateY: rotateY,
+                        duration: 0.5,
+                        ease: 'power2.out'
+                    });
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    gsap.to(card, {
+                        rotateX: 0,
+                        rotateY: 0,
+                        duration: 0.5,
+                        ease: 'power2.out'
+                    });
+                });
+            });
+            
+            // Timeline Items Animation
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                ScrollTrigger.create({
+                    trigger: item,
+                    scroller: '.scroll-container',
+                    start: 'top 75%',
+                    onEnter: () => {
+                        gsap.to(item, {
+                            opacity: 1,
+                            x: 0,
+                            duration: 1,
+                            ease: 'power3.out'
+                        });
+                    },
+                    once: true
+                });
+            });
+            
+            // Testimonial Cards Animation
+            const testimonialCards = document.querySelectorAll('.testimonial-card');
+            testimonialCards.forEach((card, index) => {
+                ScrollTrigger.create({
+                    trigger: card,
+                    scroller: '.scroll-container',
+                    start: 'top 80%',
+                    onEnter: () => {
+                        gsap.to(card, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.8,
+                            delay: index * 0.2,
+                            ease: 'power3.out'
+                        });
+                    },
+                    once: true
+                });
+            });
+            
+            // Booking Section Zoom Effect
+            ScrollTrigger.create({
+                trigger: '.booking-cta',
+                scroller: '.scroll-container',
+                start: 'top 80%',
+                onEnter: () => {
+                    gsap.fromTo('.booking-content',
+                        { scale: 0.8, opacity: 0 },
+                        { scale: 1, opacity: 1, duration: 1.2, ease: 'power3.out' }
+                    );
+                },
+                once: true
+            });
+            
+            // Update ScrollTrigger
+            ScrollTrigger.addEventListener('refresh', () => scroll.update());
+            ScrollTrigger.refresh();
+        }
+        
+        /* ========== FLEET CAROUSEL ========== */
+        let currentFleetIndex = 0;
+        const fleetCards = document.querySelectorAll('.fleet-card');
+        const fleetIndicators = document.querySelectorAll('.fleet-indicator');
+        const fleetPrev = document.getElementById('fleet-prev');
+        const fleetNext = document.getElementById('fleet-next');
+        
+        function updateFleetCarousel() {
+            fleetCards.forEach((card, index) => {
+                if (index === currentFleetIndex) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateX(0) scale(1)';
+                    card.style.zIndex = '10';
+                } else if (index < currentFleetIndex) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateX(-100%) scale(0.8)';
+                    card.style.zIndex = '1';
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateX(100%) scale(0.8)';
+                    card.style.zIndex = '1';
+                }
+            });
+            
+            fleetIndicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentFleetIndex);
+            });
+        }
+        
+        fleetNext.addEventListener('click', () => {
+            currentFleetIndex = (currentFleetIndex + 1) % fleetCards.length;
+            updateFleetCarousel();
+        });
+        
+        fleetPrev.addEventListener('click', () => {
+            currentFleetIndex = (currentFleetIndex - 1 + fleetCards.length) % fleetCards.length;
+            updateFleetCarousel();
+        });
+        
+        // Auto-rotate fleet carousel
+        setInterval(() => {
+            currentFleetIndex = (currentFleetIndex + 1) % fleetCards.length;
+            updateFleetCarousel();
+        }, 5000);
+        
+        updateFleetCarousel();
+        
+        /* ========== SMOOTH SCROLL TO ANCHOR ========== */
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const scroll = new LocomotiveScroll({
+                        el: document.querySelector('.scroll-container')
+                    });
+                    scroll.scrollTo(target);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
